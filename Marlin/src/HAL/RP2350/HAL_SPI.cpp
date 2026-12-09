@@ -74,7 +74,6 @@ static SPISettings spiConfig;
       case SPI_SPEED_6:      delaySPIFunc = &delaySPI_2000; break;  // desired:   250,000  actual: ~210K
       default:               delaySPIFunc = &delaySPI_4000; break;  // desired:   125,000  actual: ~123K
     }
-    SPI.begin();
   }
 
   // Begin SPI transaction, set clock, bit order, data mode
@@ -168,6 +167,11 @@ static SPISettings spiConfig;
     //SPI.setSCLK(SD_SCK_PIN);
 
     SPI.begin();
+
+    // Apply the settings. begin() alone leaves the SPI block uninitialized,
+    // and the first transfer would then wait forever.
+    SPI.beginTransaction(spiConfig);
+    SPI.endTransaction();
   }
 
   /**
@@ -193,8 +197,7 @@ static SPISettings spiConfig;
    */
   void spiRead(uint8_t *buf, uint16_t nbyte) {
     if (nbyte == 0) return;
-    memset(buf, 0xFF, nbyte);
-    SPI.transfer(buf, nbyte);
+    SPI.transfer(nullptr, buf, nbyte);  // Sends 0xFF for each byte received
   }
 
   /**
@@ -217,9 +220,8 @@ static SPISettings spiConfig;
    * @details Use DMA
    */
   void spiSendBlock(uint8_t token, const uint8_t *buf) {
-    //uint8_t rxBuf[512];
-    //SPI.transfer(token);
-    SPI.transfer((uint8_t*)buf, 512); //implement? bad interface
+    SPI.transfer(token);
+    SPI.transfer(buf, nullptr, 512);    // Send only. The buffer is left as it is.
   }
 
 #endif // SOFTWARE_SPI

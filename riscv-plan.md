@@ -97,11 +97,32 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
   interrupt.
 - No code change was needed in this step.
 
-### 6. Speed: what software float costs
+### 6. Speed: what software float costs: done 2026-12-13
 - Measure on both builds: planner time per block, the highest step rate before the stepper interrupt overruns, and a
   short SD print with many small segments.
 - Check: numbers recorded side by side. This decides what the documentation says the RISC-V build is good for.
 - No optimisation in this step.
+
+- Result, Pico 2, the same test on four builds (`~/claude-temp/rp2350-riscv/speedtest.py`). Limits lifted so the
+  processor is what is measured: `MINIMUM_STEPPER_PULSE_NS 100`, `MAXIMUM_STEPPER_RATE 5000000`, `M205 B0`
+  (no low-buffer slowdown), acceleration 100000.
+
+  | Build | Segments planned per second | 640 kHz move (s) | 960 kHz move (s) | 1280 kHz move (s) |
+  |---|---|---|---|---|
+  | Arm 150 MHz | 1100 | 0.477 | 0.485 | 0.536 |
+  | RISC-V 150 MHz | 737 | 0.476 | 0.476 | 0.486 |
+  | Arm 300 MHz | 1960 | 0.466 | 0.476 | 0.476 |
+  | RISC-V 300 MHz | 1321 | 0.466 | 0.468 | 0.465 |
+
+  - Segments: a file of 10000 moves of 0.1 mm at F60000 printed from the SD card (reading, parsing and planning
+    each line), twice, both runs within 0.02 s. RISC-V plans 67% as many segments a second as Arm at the same clock.
+    RISC-V at 300 MHz is faster than Arm at 150 MHz.
+  - Step pulses: a 50 mm move at 200 mm/s with the steps per mm set for the rate; the pulse count on the pin was
+    exact in all twelve runs (160000, 240000, 320000). On time is 0.48 s. Only Arm at 150 MHz ran late, at 1280 kHz
+    (0.536 s). The stepper interrupt is integer code and is no slower on RISC-V.
+  - Both end positions after the segment file were X 999.90 and 999.76 on every build (single-precision rounding
+    of 10000 relative moves, the same on Arm and RISC-V).
+- Not measured: planner time per block on its own, and a real sliced print.
 
 ### 7. Crash report (`POSTMORTEM_DEBUGGING`)
 - Either a RISC-V exception handler in `HAL_MinSerial.cpp`, or a sanity error saying the option needs the Arm build.

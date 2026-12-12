@@ -146,14 +146,30 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
   so it always fails and the firmware panics at start-up with USB up but nothing running. The handlers are written
   straight into `__riscv_exception_table` instead. A board in that state does not answer picotool; it needs BOOTSEL.
 
-### 8. Other boards and sanity checks
+### 8. Other boards and sanity checks: done 2026-12-13
 - Build the RISC-V environment for the RP2350B (`-D__PICO_RP2350A=0`), Core2350Boost and PicoBoost.
 - Add sanity checks for anything found in steps 4-7 that does not work on RISC-V.
 - Check: all three build; an unsupported option gives a named error, not a link failure.
 
-### 9. Write-up
+- Result, all RISC-V builds:
+  - PicoBoost (`RP2350_riscv`): full graphic LCD + SD + EEPROM + one servo + pins debugging builds.
+  - Core2350Boost (`RP2350B_riscv`): 2 extruders + full graphic LCD + SD + EEPROM + 3 servos + pins debugging builds.
+  - Pico 2, feature-heavy: S-curve acceleration, linear advance, input shaping X and Y, fast PWM fan, endstop
+    interrupts, SD, OLED, EEPROM, MCU temperature, emergency parser, pins debugging, crash report. Builds, and run
+    on the Pico 2: `G4 P3000` 3.01 s, a 300 mm move 3.71 s and 24000 steps, `M593` and `M900` report their
+    settings, the card lists.
+  - UART0 on RISC-V (GP0 / GP1, FT232, 250000 baud): answers `M115`, and carried the crash reports of step 7.
+- No sanity check was needed: nothing was found that the RISC-V build does not support.
+- Arm-only code met in the shared sources and why it does not matter here: the S-curve assembly in `stepper.cpp`
+  has a C path; `SdFatUtil.cpp` free-RAM has a non-Arm path; `libs/softspi.h` is not used by this HAL.
+
+### 9. Write-up: done 2026-12-13
 - `HAL/RP2350/README.md` and `todo.md`: how to build it, what was tested, the speed figures, what is not supported.
 - Check: every claim in the text traces to a recorded test.
+
+- Result: `HAL/RP2350/README.md` written (chips and cores, environments, boards, how the HAL works, RISC-V figures,
+  overclocking, pull-down erratum, 5 V). The 5 V statement was checked against the datasheet's pin table: GPIO26-29
+  are analogue pads on the RP2350A and fault-tolerant pads on the RP2350B, where the analogue pads are GPIO40-47.
 
 ## Overclocking on RISC-V: done 2026-12-12
 

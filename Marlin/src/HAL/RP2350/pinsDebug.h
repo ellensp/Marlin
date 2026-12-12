@@ -113,6 +113,9 @@ struct PinsDebug : PinsDebugBase<PinsDebug> {
   // A pin set up as an ADC input has no function selected
   static bool is_adc_input(const pin_t pin) { return is_analog(pin) && gpio_get_function(pin) == GPIO_FUNC_NULL; }
 
+  // The core's analogRead() puts the pin in ADC mode, which switches its digital input off
+  static bool analog_only(const pin_t pin) { return is_adc_input(pin); }
+
   // A peripheral has the pin. The shared code then prints no Input / Output state and print_pwm() names the peripheral.
   static bool pwm_active(const pin_t pin) { return gpio_get_function(pin) != GPIO_FUNC_SIO && !is_adc_input(pin); }
 

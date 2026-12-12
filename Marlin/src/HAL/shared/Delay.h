@@ -177,6 +177,26 @@ void calibrate_delay_loop();
 
   #define DELAY_CYCLES_VAR DELAY_CYCLES
 
+#elif defined(__riscv)
+
+  // A counted loop. Each pass is an 'addi' and a taken 'bnez': 3 cycles on the RP2350's
+  // Hazard3 cores, measured. The two instructions are kept full size and word aligned,
+  // because the compressed, unaligned form measured 2 or 3 cycles from one run to the next.
+  #ifndef RISCV_DELAY_LOOP_CYCLES
+    #define RISCV_DELAY_LOOP_CYCLES 3   // (cycles) One pass of the loop
+  #endif
+
+  FORCE_INLINE static void __delay_loop(uint32_t passes) {
+    __asm__ __volatile__(".option push\n .option norvc\n .balign 4\n 1: addi %0, %0, -1\n bnez %0, 1b\n .option pop" : "+r"(passes));
+  }
+
+  // Rounded up to whole passes, so never shorter than asked
+  #define DELAY_CYCLES(X) do{ const uint32_t _dly_c = (X); if (_dly_c) __delay_loop((_dly_c + (RISCV_DELAY_LOOP_CYCLES) - 1) / (RISCV_DELAY_LOOP_CYCLES)); }while(0)
+  #define DELAY_CYCLES_VAR DELAY_CYCLES
+
+  // Delay in microseconds
+  #define DELAY_US(x) DELAY_CYCLES((unsigned long)(x) * ((F_CPU) / 1000000UL))
+
 #else
 
   #error "Unsupported MCU architecture"

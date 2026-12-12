@@ -87,6 +87,16 @@ extern "C" {
   #define analogInputToDigitalPin(p) (p)
 #endif
 
+// The state from save_and_disable_interrupts() is PRIMASK on the Arm cores (bit 0 set = masked)
+// and mstatus on the RISC-V cores (MIE, bit 3 set = enabled)
+#ifdef __riscv
+  #define ISR_STATE_ENABLED     0x8
+  #define ISR_STATE_IS_ON(S)    (((S) & 0x8) != 0)
+#else
+  #define ISR_STATE_ENABLED     0
+  #define ISR_STATE_IS_ON(S)    (((S) & 0x1) == 0)
+#endif
+
 #define CRITICAL_SECTION_START()  uint32_t primask = save_and_disable_interrupts()
 #define CRITICAL_SECTION_END()    restore_interrupts(primask)
 
@@ -100,7 +110,7 @@ extern "C" {
 #undef cli
 #undef sei
 #define cli() save_and_disable_interrupts()
-#define sei() restore_interrupts(0)
+#define sei() restore_interrupts(ISR_STATE_ENABLED)
 
 // ------------------------
 // Types
@@ -173,8 +183,8 @@ public:
   static void reboot();        // Restart the firmware from 0x0
 
   // Interrupts
-  static bool isr_state() { uint32_t status = save_and_disable_interrupts(); restore_interrupts(status); return !(status & 1); }
-  static void isr_on()  { restore_interrupts(0); }
+  static bool isr_state() { uint32_t status = save_and_disable_interrupts(); restore_interrupts(status); return ISR_STATE_IS_ON(status); }
+  static void isr_on()  { restore_interrupts(ISR_STATE_ENABLED); }
   static void isr_off() { save_and_disable_interrupts(); }
 
   static void delay_ms(const int ms) { delay(ms); }

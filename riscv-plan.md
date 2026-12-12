@@ -91,8 +91,10 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
     listed after five flash writes.
   - Watchdog: `D100` (a forced hang) reset the board after 3.9 s and it came back up.
   - `M997` to the bootloader: works (used for every restart in these tests).
+  - I2C OLED and encoder: the screen showed and the encoder worked, at 150 MHz and through the overclock runs
+    to 300 MHz (seen by ellensp).
 - Not done: UART0 (no adapter on the board now), servo pulses (the Pico 2 pins file has no servo pin), an endstop
-  interrupt, I2C OLED and encoder (need eyes on the board: a clean RISC-V build with them enabled is on it).
+  interrupt.
 - No code change was needed in this step.
 
 ### 6. Speed: what software float costs

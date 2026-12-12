@@ -139,6 +139,13 @@ typedef libServo hal_servo_t;
 //
 // Pin Mapping for M42, M43, M226
 //
+// The core's generic variant gives the RP2350A's pin counts for the RP2350B too.
+// __GPIOCNT and __FIRSTANALOGGPIO are right for both: 30 / 26 (A) and 48 / 40 (B).
+#undef NUM_DIGITAL_PINS
+#define NUM_DIGITAL_PINS  __GPIOCNT
+#undef NUM_ANALOG_INPUTS
+#define NUM_ANALOG_INPUTS (__GPIOCNT - __FIRSTANALOGGPIO)
+
 #define GET_PIN_MAP_PIN(index) index
 #define GET_PIN_MAP_INDEX(pin) pin
 #define PARSED_PIN_INDEX(code, dval) parser.intval(code, dval)

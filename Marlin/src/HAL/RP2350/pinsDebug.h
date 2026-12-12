@@ -88,7 +88,7 @@
 #include <hardware/pwm.h>
 #include <hardware/clocks.h>
 
-#define NUM_ANALOG_FIRST A0
+#define NUM_ANALOG_FIRST __FIRSTANALOGGPIO   // GPIO26 on the RP2350A, GPIO40 on the RP2350B
 
 int8_t digital_pin_to_analog_pin(pin_t pin) {
   pin -= NUM_ANALOG_FIRST;

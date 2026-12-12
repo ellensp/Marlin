@@ -1012,13 +1012,13 @@
 //
 
 #elif MB(RP2350)
-  #include "rp2350/pins_RP2350.h"                   // RP2350                               env:RP2350
+  #include "rp2350/pins_RP2350.h"                   // RP2350                               env:RP2350 env:RP2350_riscv
 #elif MB(RASPBERRY_PI_PICO2)
-  #include "rp2350/pins_RASPBERRY_PI_PICO2.h"       // RP2350                               env:RP2350
+  #include "rp2350/pins_RASPBERRY_PI_PICO2.h"       // RP2350                               env:RP2350 env:RP2350_riscv
 #elif MB(CORE2350BOOST)
-  #include "rp2350/pins_CORE2350BOOST.h"            // RP2350B                              env:RP2350B
+  #include "rp2350/pins_CORE2350BOOST.h"            // RP2350B                              env:RP2350B env:RP2350B_riscv
 #elif MB(PICOBOOST)
-  #include "rp2350/pins_PICOBOOST.h"                // RP2350                               env:RP2350
+  #include "rp2350/pins_PICOBOOST.h"                // RP2350                               env:RP2350 env:RP2350_riscv
 
 //
 // Custom board (with custom PIO env)

@@ -125,10 +125,26 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
     of 10000 relative moves, the same on Arm and RISC-V).
 - Not measured: planner time per block on its own, and a real sliced print.
 
-### 7. Crash report (`POSTMORTEM_DEBUGGING`)
+### 7. Crash report (`POSTMORTEM_DEBUGGING`): done 2026-12-13
 - Either a RISC-V exception handler in `HAL_MinSerial.cpp`, or a sanity error saying the option needs the Arm build.
 - Check: with the option on, the RISC-V build either reports a forced fault or stops at compile time with a clear
   message. Decide which after looking at how much the handler takes.
+
+- Result: a RISC-V handler in `HAL_MinSerial.cpp`. The shared handler is Arm only, so on RISC-V the HAL prints its
+  own report from the SDK's exception frame: cause, PC (`mepc`), address (`mtval`), RA, SP, a0-a7, t0-t6. No
+  backtrace. Then it restarts the board. Hooked: instruction misaligned / access fault / illegal, breakpoint, load
+  and store misaligned / access fault.
+- Run on the Pico 2, report read on UART0 (GP0 / GP1, FT232), `D451` fault tests:
+  - `T4` (jump to 0xE0000000): `Cause: Instruction access fault`, `PC : 0xE0000000`, registers, then a restart.
+  - `T1` (write to address 0): `Cause: Breakpoint`, `PC : 0x100067C4`. The disassembly shows the write itself
+    (`sw zero,0(zero)`, which does not fault) followed by an `ebreak` at that address that GCC adds because the
+    code is invalid.
+  - `T2` (divide by zero) and `T3` (unaligned access) do not fault on RISC-V and answer `ok`.
+  - The Arm build was run again after the change: `T1` still gives its full report.
+- **Found: the SDK's `exception_set_exclusive_handler()` cannot be used on RISC-V.** Its check that the current
+  handler is the default compares the handler with the first byte at `__unhandled_exception` (the `&` is missing),
+  so it always fails and the firmware panics at start-up with USB up but nothing running. The handlers are written
+  straight into `__riscv_exception_table` instead. A board in that state does not answer picotool; it needs BOOTSEL.
 
 ### 8. Other boards and sanity checks
 - Build the RISC-V environment for the RP2350B (`-D__PICO_RP2350A=0`), Core2350Boost and PicoBoost.

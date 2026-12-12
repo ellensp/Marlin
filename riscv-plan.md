@@ -41,8 +41,9 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
   4 s. `sei()` and `hal.isr_on()` passed 0 to `restore_interrupts()`: on Arm 0 is "enabled" (PRIMASK), on RISC-V it
   is "disabled" (mstatus MIE). `isr_state()` tested the Arm bit too. Fixed in `HAL.h` with `ISR_STATE_ENABLED` and
   `ISR_STATE_IS_ON()`.
-- A firmware that resets every 4 s cannot be uploaded to the normal way. `~/claude-temp/rp2350-riscv/toboot.sh`
-  catches it in its USB window and puts it in the bootloader, so the BOOTSEL button was not needed.
+- A firmware that resets every 4 s cannot be uploaded to the normal way. A script that keeps
+  asking picotool to reboot it catches it in its USB window and puts it in the bootloader, so the BOOTSEL button was
+  not needed.
 
 ### 3. Delay calibration: done 2026-12-12
 - Measure the delay routine on the board (a temporary command timing `DELAY_US` and `DELAY_NS` against the timer).
@@ -59,7 +60,7 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
   step rate correct by the edge-timing debug command; endstop interrupt fires; no lost steps at the highest rate the
   Arm build was tested at.
 
-- Result, Pico 2, same test on both builds (`~/claude-temp/rp2350-riscv/steptest.py`; pulses counted on the X step
+- Result, Pico 2, same test script on both builds (pulses counted on the X step
   pin's own pad by a temporary PIO counter, `D2351`; out and back at each rate):
 
   | Step rate asked | Pulses wanted | Arm counted | RISC-V counted | Arm move (s) | RISC-V move (s) |
@@ -103,7 +104,7 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
 - Check: numbers recorded side by side. This decides what the documentation says the RISC-V build is good for.
 - No optimisation in this step.
 
-- Result, Pico 2, the same test on four builds (`~/claude-temp/rp2350-riscv/speedtest.py`). Limits lifted so the
+- Result, Pico 2, the same test script on four builds. Limits lifted so the
   processor is what is measured: `MINIMUM_STEPPER_PULSE_NS 100`, `MAXIMUM_STEPPER_RATE 5000000`, `M205 B0`
   (no low-buffer slowdown), acceleration 100000.
 

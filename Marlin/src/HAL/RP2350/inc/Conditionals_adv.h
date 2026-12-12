@@ -31,5 +31,10 @@
   #define F_CPU BOARD_F_CPU
 #endif
 
+// A clock above the rated 150MHz, set by the environment (see overclock.cpp)
+#if F_CPU > 150000000
+  #define RP2350_OVERCLOCK 1
+#endif
+
 // The Sensitive Pins array is not optimizable
 #define RUNTIME_ONLY_ANALOG_TO_DIGITAL

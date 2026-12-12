@@ -1076,3 +1076,13 @@
 #if DISABLED_HOST_DRIVE_WARNING
   #warning "The selected board has automatically enabled NO_SD_HOST_DRIVE."
 #endif
+
+/**
+ * RP2350 run above its rated clock
+ */
+#if RP2350_OVERCLOCK
+  #warning "RP2350 OVERCLOCKED: The clock and core voltage are above the datasheet limits (150MHz, 1.10V). The chip may crash, compute wrong results, run hot or wear out early. Not every chip reaches every speed. Do not leave a printer running this build unattended."
+  #if F_CPU > 360000000
+    #warning "RP2350 EXTREME OVERCLOCK: Above 360MHz the core voltage goes past the regulator's 1.30V limit. This can damage the chip permanently. For experiments only, never on a printer."
+  #endif
+#endif

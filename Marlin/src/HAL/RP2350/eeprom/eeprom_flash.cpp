@@ -71,8 +71,12 @@ bool PersistentStore::access_finish() {
     const uint32_t intstate = save_and_disable_interrupts();
 
     // Erase and program the sector
-    flash_range_erase(FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE);
-    flash_range_program(FLASH_TARGET_OFFSET, eeprom_buffer, MARLIN_EEPROM_SIZE);
+    #if RP2350_OVERCLOCK
+      rp2350_flash_erase_program(FLASH_TARGET_OFFSET, eeprom_buffer, FLASH_SECTOR_SIZE, MARLIN_EEPROM_SIZE);
+    #else
+      flash_range_erase(FLASH_TARGET_OFFSET, FLASH_SECTOR_SIZE);
+      flash_range_program(FLASH_TARGET_OFFSET, eeprom_buffer, MARLIN_EEPROM_SIZE);
+    #endif
 
     // Restore interrupts
     restore_interrupts(intstate);

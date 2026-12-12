@@ -90,6 +90,11 @@ extern "C" {
 #define CRITICAL_SECTION_START()  uint32_t primask = save_and_disable_interrupts()
 #define CRITICAL_SECTION_END()    restore_interrupts(primask)
 
+#if RP2350_OVERCLOCK
+  // Erase and program flash, then put the overclocked flash timing back (overclock.cpp)
+  void rp2350_flash_erase_program(const uint32_t offset, const uint8_t * const data, const size_t erase_size, const size_t data_size);
+#endif
+
 // Arduino-Pico already defines cli/sei, but they map to noInterrupts/interrupts
 // which are less efficient than directly using save_and_disable/restore_interrupts
 #undef cli

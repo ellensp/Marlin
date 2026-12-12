@@ -115,9 +115,19 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
 - `HAL/RP2350/README.md` and `todo.md`: how to build it, what was tested, the speed figures, what is not supported.
 - Check: every claim in the text traces to a recorded test.
 
+## Overclocking on RISC-V: done 2026-12-12
+
+Env `RP2350_riscv_overclock` (300 MHz; `board_build.f_cpu` sets the speed), the same `overclock.cpp` and voltage
+table as Arm, no code change. Run on the Pico 2 (OLED, encoder, SD card wired) at 200, 250 and 300 MHz with a
+temporary read-out in `M115`, same result at each speed and the same as RISC-V at 150 MHz: `G4 P3000` 3.00 s, a 300 mm
+move at F6000 3.70 s, 16 files listed, the 3000-line SD file printed in 131.9 s and ended at X 75.00, `M500` then
+`M501` returned the stored value, the card still listed after five flash writes. Read-out: clk_sys 200000000 /
+250000000 / 300000000, core voltage 1.15 / 1.20 / 1.25 V, flash divider 3 / 3 / 4 (unchanged after the flash
+writes), clk_peri 48000000. MCU temperature 21, 23 and 24 C. Not done: above 300 MHz, a soak, the delay loop
+re-measured at the higher clocks.
+
 ## Out of scope for now
 
-- Overclocking the RISC-V cores. `overclock.cpp` is written for both, but its voltage table is from Arm figures.
 - Making float maths faster on RISC-V.
 - Upstream pull request and CI test entries; those come with the RP2350 HAL itself.
 

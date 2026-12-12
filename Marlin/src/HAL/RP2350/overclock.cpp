@@ -57,6 +57,9 @@
  * estimates between the 1.10V default and those figures. Nothing above 600MHz
  * has a default: 624MHz crashed under load on that board.
  *
+ * The RISC-V cores use the same table. On that page they reached slightly higher
+ * clocks than the Arm cores at every voltage, so the Arm figures are the safe ones.
+ *
  * Optional build flags:
  *   -DRP2350_OVERCLOCK_VREG=VREG_VOLTAGE_1_25   Core voltage
  *   -DRP2350_FLASH_MAX_HZ=90000000              Highest flash clock

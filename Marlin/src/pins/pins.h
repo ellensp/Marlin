@@ -1017,6 +1017,8 @@
   #include "rp2350/pins_RASPBERRY_PI_PICO2.h"       // RP2350                               env:RP2350
 #elif MB(CORE2350BOOST)
   #include "rp2350/pins_CORE2350BOOST.h"            // RP2350B                              env:RP2350B
+#elif MB(PICOBOOST)
+  #include "rp2350/pins_PICOBOOST.h"                // RP2350                               env:RP2350
 
 //
 // Custom board (with custom PIO env)

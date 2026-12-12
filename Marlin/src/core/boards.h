@@ -610,6 +610,7 @@
 #define BOARD_RP2350                  6203  // Generic RP2350 Test board
 #define BOARD_RASPBERRY_PI_PICO2      6204  // Raspberry Pi Pico 2
 #define BOARD_CORE2350BOOST           6205  // Core2350Boost (Waveshare Core2350B under a RAMPS 1.4)
+#define BOARD_PICOBOOST               6206  // PicoBoost (Raspberry Pi Pico 2 under a RAMPS 1.4)
 
 //
 // Custom board

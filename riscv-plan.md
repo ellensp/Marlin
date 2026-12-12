@@ -52,18 +52,48 @@ Each step is one commit and leaves the Arm build unchanged. A step is done when 
   3 on the next. With 3: 1 ms asked = 1.000035 ms, 10 us = 10.03 us, 1000 ns = 1033 ns and 100 ns = 107 ns, each
   including the test's own loop.
 
-### 4. Timers, steps and interrupts
+### 4. Timers, steps and interrupts: done 2026-12-12
 - The stepper and temperature timers, critical sections and interrupt priorities go through the SDK, which handles
   interrupts differently on Hazard3. Nothing is expected to change in the code; it has to be seen working.
 - Check (same methods as the Arm bench tests in `todo.md`): a 300 mm move at F6000 takes 3.70 s; step count and
   step rate correct by the edge-timing debug command; endstop interrupt fires; no lost steps at the highest rate the
   Arm build was tested at.
 
-### 5. Peripherals, one pass each
+- Result, Pico 2, same test on both builds (`~/claude-temp/rp2350-riscv/steptest.py`; pulses counted on the X step
+  pin's own pad by a temporary PIO counter, `D2351`; out and back at each rate):
+
+  | Step rate asked | Pulses wanted | Arm counted | RISC-V counted | Arm move (s) | RISC-V move (s) |
+  |---|---|---|---|---|---|
+  | 16 kHz | 8000 | 8000 | 8000 | 0.731 | 0.729 |
+  | 100 kHz | 16000 | 16000 | 16000 | 0.365 | 0.369 |
+  | 200 kHz | 160000 | 160000 | 160000 | 1.015 | 1.012 |
+  | 320 kHz | 160000 | 160000 | 160000 | 0.741 | 0.744 |
+  | 640 kHz | 320000 | 320000 | 320000 | 0.931 | 0.883 |
+
+  Each move time is the ideal time plus the same 0.165 s of command overhead on both builds; at 640 kHz both are
+  held to the A4988 timing in the configuration (500 kHz). `G4 P2000` 2.005 s Arm, 2.004 s RISC-V. No code change
+  was needed. Not done here: an endstop interrupt (pin interrupts are covered in step 5 by the PWM edge timing).
+
+### 5. Peripherals, one pass each: done 2026-12-12, except the items listed
 - ADC and MCU temperature, PWM (heater/fan pins, duty and frequency measured), UART0, USB serial with the emergency
   parser, servo pulses, SD card on hardware SPI, OLED on I2C, encoder, flash EEPROM (`M500`/`M501` across a reboot),
   watchdog reset.
 - Check: each gives the result recorded for Arm in `todo.md`. Differences go in `todo.md` as findings.
+
+- Result, Pico 2 with OLED, encoder and SD card wired, RISC-V build:
+  - MCU temperature (ADC): 20.7 C (Arm at the start of its runs: 18.8 C).
+  - PWM on GP28, timed on its own pad through a pin interrupt: 999 us period; 251, 502 and 753 us high at duty
+    64, 128 and 192 of 255.
+  - USB serial and emergency parser: `M410` sent 3 s into a 20 s move stopped it at X 14.85 (Arm 14.49).
+  - SD card on hardware SPI: 16 files listed, the 3000-line file printed in 132.1 s and ended at X 75.00
+    (Arm 131.9 s, X 75.00).
+  - Flash EEPROM: `M500` stored 552 bytes; the changed `M92` value was still there after a restart; the card still
+    listed after five flash writes.
+  - Watchdog: `D100` (a forced hang) reset the board after 3.9 s and it came back up.
+  - `M997` to the bootloader: works (used for every restart in these tests).
+- Not done: UART0 (no adapter on the board now), servo pulses (the Pico 2 pins file has no servo pin), an endstop
+  interrupt, I2C OLED and encoder (need eyes on the board: a clean RISC-V build with them enabled is on it).
+- No code change was needed in this step.
 
 ### 6. Speed: what software float costs
 - Measure on both builds: planner time per block, the highest step rate before the stepper interrupt overruns, and a

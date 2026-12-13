@@ -71,6 +71,7 @@ The firmware communicates with the host via serial at 250,000 baud (configurable
 | ESP32 | ESP32-S3, ESP32-S2 | Xtensa/RISC-V | WiFi/BLE capability |
 | SAMD | SAMD21, SAMD51 | ARM Cortex-M0+/M4 | Adafruit Feather M4 |
 | Raspberry Pi Pico | RP2040 | Dual ARM Cortex-M0+ | Beta HAL, ADC on second core |
+| Raspberry Pi Pico 2 | RP2350A, RP2350B | Dual ARM Cortex-M33 or dual RISC-V (Hazard3) | Separate HAL; one image per core type |
 | LPC | LPC1768, LPC1769 | ARM Cortex-M3 | RAMBo, Melzi boards |
 | GD32 | GD32F1, GD32F3 | ARM Cortex-M3 | GigaDevice clones |
 | HC32 | HC32F4 | ARM Cortex-M4 | JCEC chips |
@@ -333,6 +334,7 @@ WORKDIR /code
 | AVR      | Arduino AVR core, TimerOne    |
 | ESP32    | ESP-IDF components, WiFi      |
 | RP2040   | Arduino RP2040 core, PIOasm   |
+| RP2350   | Arduino-Pico core, Pico SDK   |
 | Teensy   | Teensyduino core, Bounce2     |
 | SAMD     | Arduino SAMD core             |
 
@@ -461,6 +463,7 @@ Marlin/src/
 │   │   ├── sam/                 # SAM boards
 │   │   ├── samd/                # SAMD boards
 │   │   ├── rp2040/              # RP2040 boards
+│   │   ├── rp2350/              # RP2350 boards
 │   │   ├── lpc1768/             # LPC1768 boards
 │   │   ├── lpc1769/             # LPC1769 boards
 │   │   ├── teensy2/             # Teensy 2.x boards
@@ -488,6 +491,7 @@ Marlin/src/
 │   │   ├── SAMD21/              # SAMD21 HAL
 │   │   ├── SAMD51/              # SAMD51 HAL
 │   │   ├── RP2040/              # RP2040 HAL
+│   │   ├── RP2350/              # RP2350 HAL
 │   │   ├── LPC1768/             # LPC1768 HAL
 │   │   ├── GD32_MFL/            # GD32 HAL
 │   │   ├── HC32/                # HC32 HAL

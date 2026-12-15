@@ -3447,12 +3447,26 @@
 #endif
 
 /**
+ * LCD SPI Bridge
+ * The shift register has the display's lines. With the beeper there too, the board's beeper pin is left free.
+ */
+#if ENABLED(LCD_SPI_BRIDGE)
+  #if !PIN_EXISTS(LCD_BRIDGE_LATCH)
+    #undef LCD_BRIDGE_LATCH_PIN
+    #define LCD_BRIDGE_LATCH_PIN LCD_PINS_RS
+  #endif
+  #if ENABLED(LCD_BRIDGE_BUZZER)
+    #undef BEEPER_PIN
+  #endif
+#endif
+
+/**
  * Buzzer/Speaker
  */
 #if PIN_EXISTS(BEEPER)
   #define HAS_BEEPER 1
 #endif
-#if ANY(IS_TFTGLCD_PANEL, PCA9632_BUZZER, LCD_USE_I2C_BUZZER, PANELDUE, DGUS_LCD_UI_CREALITY_TOUCH)
+#if ANY(IS_TFTGLCD_PANEL, PCA9632_BUZZER, LCD_USE_I2C_BUZZER, LCD_BRIDGE_BUZZER, PANELDUE, DGUS_LCD_UI_CREALITY_TOUCH)
   #define USE_MARLINUI_BUZZER 1
 #endif
 #if ANY(HAS_BEEPER, USE_MARLINUI_BUZZER)

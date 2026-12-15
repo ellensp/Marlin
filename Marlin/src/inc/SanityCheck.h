@@ -406,6 +406,19 @@ static_assert(COUNT(arm) == LOGICAL_AXES, "AXIS_RELATIVE_MODES must contain " _L
 #endif
 
 /**
+ * LCD SPI Bridge
+ */
+#if ENABLED(LCD_SPI_BRIDGE)
+  #if !HAS_MARLINUI_HD44780
+    #error "LCD_SPI_BRIDGE requires a character LCD, such as REPRAP_DISCOUNT_SMART_CONTROLLER."
+  #elif ANY(LCD_I2C_TYPE_PCF8575, LCD_I2C_TYPE_MCP23017, LCD_I2C_TYPE_MCP23008, LCD_I2C_TYPE_PCA8574, SR_LCD_2W_NL, SR_LCD_3W_NL, MIGHTYBOARD_LCD, LCM1602, YHCB2004)
+    #error "LCD_SPI_BRIDGE is for a character LCD with a parallel interface."
+  #elif !PIN_EXISTS(LCD_BRIDGE_LATCH)
+    #error "LCD_SPI_BRIDGE requires LCD_BRIDGE_LATCH_PIN (or LCD_PINS_RS)."
+  #endif
+#endif
+
+/**
  * LCD Lightweight Screen Style
  */
 #if ENABLED(LIGHTWEIGHT_UI) && !IS_U8GLIB_ST7920

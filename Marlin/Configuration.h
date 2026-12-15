@@ -3001,6 +3001,19 @@
 //#define REPRAP_DISCOUNT_SMART_CONTROLLER
 
 //
+// SPI Bridge for a character LCD with a parallel interface
+//
+// A 74HCT595 shift register on the SD card's SPI bus drives the display,
+// for boards without the six pins it needs (e.g., PicoBoost LCD Bridge).
+// Enable along with the display, e.g., REPRAP_DISCOUNT_SMART_CONTROLLER.
+//
+//#define LCD_SPI_BRIDGE
+#if ENABLED(LCD_SPI_BRIDGE)
+  //#define LCD_BRIDGE_BUZZER         // The beeper is on the shift register. BEEPER_PIN is not used.
+  //#define LCD_BRIDGE_LATCH_PIN  -1  // Pin for the register's latch and output enable. Default: LCD_PINS_RS
+#endif
+
+//
 // GT2560 (YHCB2004) LCD Display
 //
 // Requires Testato, Koepel softwarewire library and

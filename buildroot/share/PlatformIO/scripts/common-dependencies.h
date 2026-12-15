@@ -33,6 +33,8 @@
 //
 #if ENABLED(SR_LCD_3W_NL)
   // Feature checks for SR_LCD_3W_NL
+#elif ENABLED(LCD_SPI_BRIDGE)
+  // The SPI bridge's LCD class is part of Marlin
 #elif ANY(LCD_I2C_TYPE_MCP23017, LCD_I2C_TYPE_MCP23008)
   #define USES_LIQUIDTWI2
 #elif ENABLED(LCD_I2C_TYPE_PCA8574)

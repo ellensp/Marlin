@@ -41,7 +41,13 @@
 
 #endif
 
-#if ENABLED(LCD_I2C_TYPE_PCF8575)
+#if ENABLED(LCD_SPI_BRIDGE)
+
+  // Display on a shift register on the SD card's SPI bus
+  #include "bridge/lcd_bridge.h"
+  #define LCD_CLASS LCDSPIBridge
+
+#elif ENABLED(LCD_I2C_TYPE_PCF8575)
 
   // NOTE: These are register-mapped pins on the PCF8575 controller, not Arduino pins.
   #define LCD_I2C_PIN_BL  3

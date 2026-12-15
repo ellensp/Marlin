@@ -66,7 +66,11 @@
 // Create LCD instance and chipset-specific information
 //
 
-#if ENABLED(LCD_I2C_TYPE_PCF8575)
+#if ENABLED(LCD_SPI_BRIDGE)
+
+  LCD_CLASS lcd;
+
+#elif ENABLED(LCD_I2C_TYPE_PCF8575)
 
   LCD_CLASS lcd(LCD_I2C_ADDRESS, LCD_I2C_PIN_EN, LCD_I2C_PIN_RW, LCD_I2C_PIN_RS, LCD_I2C_PIN_D4, LCD_I2C_PIN_D5, LCD_I2C_PIN_D6, LCD_I2C_PIN_D7);
 
@@ -144,7 +148,7 @@ static void createChar_P(const char c, const byte * const ptr) {
   #define LCD_STR_PROGRESS  "\x03\x04\x05"
 #endif
 
-#if ENABLED(LCD_USE_I2C_BUZZER)
+#if ANY(LCD_USE_I2C_BUZZER, LCD_BRIDGE_BUZZER)
 
   void MarlinUI::buzz(const long duration, const uint16_t freq/*=0*/) {
     if (sound_on) lcd.buzz(duration, freq);
